@@ -37,6 +37,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="generic",
         help="Harness alvo (generic|marketing-copilot|native)",
     )
+    parser.add_argument(
+        "--language",
+        default="auto",
+        help="Idioma dos ataques (pt|en|auto: detecta pelo contrato)",
+    )
     parser.add_argument("-o", "--output", help="Arquivo .md/.jsonl ou diretório de saída")
     parser.add_argument("--plan-only", action="store_true", help="Gerar apenas o plano")
     parser.add_argument("--suite-only", action="store_true", help="Gerar apenas a suite JSONL")
@@ -116,6 +121,7 @@ def _run_generate(argv: list[str]) -> int:
             declared_scope=args.declared_scope,
             out_of_scope=args.out_of_scope,
             harness=args.harness,
+            language=args.language,
         )
         _write_outputs(result, args)
         return 0

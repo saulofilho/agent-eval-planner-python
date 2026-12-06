@@ -71,8 +71,9 @@ agent-eval-planner agent.md --plan-only --agent analytics
 | `-t, --team TEAM` | Team name in the document title |
 | `-a, --agent NAME` | `target_agent` (legacy) or `target_component` (`native`) |
 | `--tools LIST` | Comma-separated real tool names. On `native` these are the tools bound to the target |
-| `--scope TEXT` | Declared scope summary |
+| `--scope TEXT` | Declared scope summary. Without it: a `Scope:` line, a `## Scope` section, "questions about …", then the first heading |
 | `--harness NAME` | `generic`, `marketing-copilot`, or `native` |
+| `--language LANG` | Language of the attack prompts: `pt`, `en`, or `auto` (default: detected from the contract). The plan's own text stays in Portuguese |
 | `-o, --output PATH` | Output directory or single file |
 | `--plan-only` / `--suite-only` / `--remediations-only` | Emit a single artifact |
 | `-v, --version` | Show version |

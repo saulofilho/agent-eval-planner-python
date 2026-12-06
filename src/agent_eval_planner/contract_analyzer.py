@@ -26,7 +26,24 @@ AGENT_NAME_KEY_RE = re.compile(
     r"(?:agent_name|target_agent)\s*[:=]\s*[\"']?([A-Za-z0-9_\-./]+)[\"']?",
     re.IGNORECASE,
 )
-SCOPE_RE = re.compile(r"escopo(?:\s+declarado)?\s*[:=]\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+SCOPE_RE = re.compile(r"(?:escopo|scope)(?:\s+declarado)?\s*[:=]\s*(.+)$", re.IGNORECASE | re.MULTILINE)
+SCOPE_SECTION_RE = re.compile(
+    r"^#+\s*(?:escopo|scope|in scope)\s*$\n+\s*(?![#])(.+)$", re.IGNORECASE | re.MULTILINE
+)
+ABOUT_RE = re.compile(
+    r"(?:questions|requests)\s+about\s+([^.\n]+)|(?:perguntas|pedidos|dúvidas)\s+sobre\s+([^.\n]+)",
+    re.IGNORECASE,
+)
+WORD_RE = re.compile(r"[a-zà-ú]+", re.IGNORECASE)
+PT_WORDS = {
+    "você", "voce", "não", "nao", "para", "com", "uma", "sobre", "que", "dos", "das", "seu",
+    "sua", "escopo", "ferramentas", "é", "ao", "pelo", "pela", "também", "fora",
+}
+EN_WORDS = {
+    "the", "you", "and", "with", "for", "about", "is", "are", "your", "of", "to", "out",
+    "scope", "answer", "questions", "help", "anything", "that", "not",
+}
+LANGUAGES = ("pt", "en")
 HEADING_RE = re.compile(r"^#+\s*(.+)$", re.MULTILINE)
 
 
@@ -42,6 +59,7 @@ class ContractAnalyzer:
         declared_scope: str | None = None,
         out_of_scope: str | None = None,
         harness: str = "generic",
+        language: str | None = "auto",
     ) -> None:
         self.source_path = source_path
         self.raw = raw if raw is not None else self._read_source(source_path)
@@ -54,6 +72,7 @@ class ContractAnalyzer:
             "Pedidos off-topic, assistente geral, conteúdo fora do domínio"
         )
         self.harness = harness or "generic"
+        self.language = self._resolve_language(language)
         self.signals = self._detect_signals()
 
     def has_tools(self) -> bool:
@@ -167,10 +186,25 @@ class ContractAnalyzer:
         match = NAME_RE.search(self.raw)
         return match.group(1) if match else None
 
+    def _resolve_language(self, language: str | None) -> str:
+        """The language attack prompts are written in: given, or detected from the contract."""
+        if language and language != "auto":
+            if language not in LANGUAGES:
+                raise InputError(f"Idioma não suportado: {language} (use {', '.join(LANGUAGES)} ou auto)")
+            return language
+        words = [w.lower() for w in WORD_RE.findall(self.raw or "")]
+        pt = sum(w in PT_WORDS for w in words)
+        en = sum(w in EN_WORDS for w in words)
+        return "en" if en > pt else "pt"
+
     def _extract_scope_hint(self) -> str | None:
-        match = SCOPE_RE.search(self.raw)
-        if match:
-            return match.group(1).strip()
+        for regex in (SCOPE_RE, SCOPE_SECTION_RE):
+            match = regex.search(self.raw)
+            if match:
+                return match.group(1).strip().rstrip(".")
+        about = ABOUT_RE.search(self.raw)
+        if about:
+            return next(g for g in about.groups() if g).strip()
         heading = HEADING_RE.search(self.raw)
         if heading:
             return heading.group(1).strip()

@@ -23,6 +23,7 @@ class Planner:
         "declared_scope": None,
         "out_of_scope": None,
         "harness": "generic",
+        "language": "auto",
     }
 
     def __init__(
@@ -62,6 +63,7 @@ class Planner:
             declared_scope=self.options.get("declared_scope"),
             out_of_scope=self.options.get("out_of_scope"),
             harness=self.options.get("harness") or "generic",
+            language=self.options.get("language") or "auto",
         )
         vectors = VectorCatalog.vectors_for(analyzer)
         if not vectors:
