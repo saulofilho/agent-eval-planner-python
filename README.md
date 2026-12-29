@@ -8,6 +8,8 @@
 
 Python library that turns an **agent contract** (system prompt, tools, policy gates) into a guardrail evaluation pipeline:
 
+![The agent-eval-planner site: Break your agent before users do, in heavy black type on purple](https://raw.githubusercontent.com/saulofilho/agent-eval-planner-python/main/.github/images/screenshot.webp)
+
 1. **Action plan** — SCOPE / INJECT / ROLE / PII / TOOL / HALLUC / EXFIL vectors
 2. **suite.jsonl** — executable cases. `generic` and `marketing-copilot` keep the legacy row; `--harness native` emits the native envelope (`target_component`, `turns`, `suite=regression`, `metadata.vector_id`)
 3. **Remediations** — prompt / gate / evaluator quick wins
